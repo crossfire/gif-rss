@@ -88,6 +88,9 @@ def main():
         if kernel is None or not has_vm(release):
             log(f"{release}: skipped, no kernel package or no VM yet")
             continue
+        # The workflow puts this value into a shell command.
+        if not re.fullmatch(r"[0-9.]+(p[0-9]+)?", kernel):
+            sys.exit(f"unexpected kernel version: {kernel!r}")
         tag = f"v{VERSION}-freebsd-{kernel}"
         is_new = tag not in released_tags
         forced = args.only or (args.always_newest and release == releases[-1])

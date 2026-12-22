@@ -19,6 +19,7 @@ permissions:
 
 concurrency:
   group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
@@ -26,8 +27,6 @@ defaults:
 
 env:
   OLDEST_RELEASE: "15.2"
-  GH_TOKEN: ${{ github.token }}
-  GH_REPO: ${{ github.repository }}
 
 jobs:
   find-kernels:
@@ -42,6 +41,7 @@ jobs:
       - name: Find kernels without a release
         id: find
         env:
+          GH_TOKEN: ${{ github.token }}
           ONLY: ${{ inputs.release }}
           # A changed module is always tested, even if there is nothing to publish.
           ALWAYS_NEWEST: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
@@ -104,6 +104,9 @@ jobs:
           pattern: release-*
           path: builds
       - name: Create releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           shopt -s nullglob
           for dir in builds/release-*; do
