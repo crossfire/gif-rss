@@ -1,3 +1,9 @@
+/*-
+ * SPDX-License-Identifier: BSD-2-Clause
+ *
+ * Copyright (c) 2026 bs102
+ */
+
 /*
  * gif_rss: spread IPv4 packets received on gif(4) over the netisr threads.
  *

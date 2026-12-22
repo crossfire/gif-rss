@@ -61,3 +61,7 @@ FreeBSD 15.2-RELEASE, i5-7500 (4 cores), AQC107 WAN, 82599 LAN, MAP-E with `pf` 
 - `perf.sh`: throughput with the module off and on
 
 On 15.2-RELEASE, `all.sh` and `stress.sh` passed on the GENERIC and GENERIC-DEBUG (INVARIANTS, WITNESS) kernels, and `order.sh` on GENERIC-DEBUG.
+
+## License
+
+BSD 2-Clause. See [LICENSE](LICENSE).
