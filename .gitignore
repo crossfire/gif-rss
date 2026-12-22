@@ -9,3 +9,5 @@ opt_*.h
 machine
 x86
 i386
+out/
+__pycache__/

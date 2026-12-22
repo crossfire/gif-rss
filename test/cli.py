@@ -43,3 +43,4 @@ def udp(i):
 t0=time.time(); T=[threading.Thread(target=tcp if mode=='tcp' else udp,args=(i,)) for i in range(N)]
 [x.start() for x in T];[x.join() for x in T]
 print(mode,'flows',N,'size',SZ,'ok',N-len(bad),'%.1fs'%(time.time()-t0),stats if mode=='udp' else '%.2f Gbps'%(N*SZ*8/1e9/(time.time()-t0)),bad[:3])
+sys.exit(bool(bad or stats['reord'] or (mode=='udp' and stats['rx']<stats['exp']//10)))

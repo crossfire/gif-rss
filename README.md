@@ -6,6 +6,16 @@ All packets of one tunnel (for example MAP-E or DS-Lite) have the same outer add
 
 It uses the input hook meant for `ng_gif(4)`, so the two cannot be used together. Packets other than IPv4 in `gif(4)` are left alone.
 
+## Download
+
+The [releases](../../releases) have a prebuilt module for each FreeBSD amd64 GENERIC kernel since 15.2, including patch levels. **Use only the one whose `kernel-version.txt` is exactly what `uname -v` prints.** Another one can panic the system.
+
+A daily GitHub Actions workflow looks for new kernels in the FreeBSD base package repository. For each one it updates a VM to that kernel, builds the module, runs `test/ci.sh`, and publishes a release if the test passes. `ci/detect.py` finds the kernels; `ci/prepare.sh` and `ci/build.sh` run in the VM.
+
+To release a changed module for all current kernels, raise the number in `VERSION`.
+
+The VM comes from `vmactions/freebsd-vm@v1`. A new FreeBSD release is built once `v1` supports it.
+
 ## Build
 
 Needs the FreeBSD source of the running kernel in `/usr/src`:
@@ -55,6 +65,7 @@ FreeBSD 15.2-RELEASE, i5-7500 (4 cores), AQC107 WAN, 82599 LAN, MAP-E with `pf` 
 
 **Run these only in a throwaway VM.** They replace the `pf` rules, destroy `gif0`, and remove jails named `lan` and `br`. They need root, `python3` and `iperf3`, the `test` directory at `/root/test`, and the module loaded.
 
+- `ci.sh`: the pass/fail test used by the workflow
 - `all.sh`: TCP content, UDP order, fragments, malformed packets
 - `order.sh`: UDP order at a high rate
 - `stress.sh`: toggles the module and recreates `gif0` under load
