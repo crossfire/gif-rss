@@ -10,12 +10,6 @@ It uses the input hook meant for `ng_gif(4)`, so the two cannot be used together
 
 The [releases](../../releases) have a prebuilt module for each FreeBSD amd64 GENERIC kernel since 15.2, including patch levels. **Use only the one whose `kernel-version.txt` is exactly what `uname -v` prints.** Another one can panic the system.
 
-A daily GitHub Actions workflow looks for new kernels in the FreeBSD base package repository. For each one it updates a VM to that kernel, builds the module, runs the tests, and publishes a release if the test passes. `ci/detect.py` finds the kernels; `ci/prepare.sh` and `ci/build.sh` run in the VM.
-
-To release a changed module for all current kernels, raise the number in `VERSION`.
-
-The VM comes from `vmactions/freebsd-vm@v1`. A new FreeBSD release is built once `v1` supports it.
-
 ## Build
 
 Needs the FreeBSD source of the running kernel in `/usr/src`:
