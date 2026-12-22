@@ -10,7 +10,7 @@ It uses the input hook meant for `ng_gif(4)`, so the two cannot be used together
 
 The [releases](../../releases) have a prebuilt module for each FreeBSD amd64 GENERIC kernel since 15.2, including patch levels. **Use only the one whose `kernel-version.txt` is exactly what `uname -v` prints.** Another one can panic the system.
 
-A daily GitHub Actions workflow looks for new kernels in the FreeBSD base package repository. For each one it updates a VM to that kernel, builds the module, runs `test/ci.sh`, and publishes a release if the test passes. `ci/detect.py` finds the kernels; `ci/prepare.sh` and `ci/build.sh` run in the VM.
+A daily GitHub Actions workflow looks for new kernels in the FreeBSD base package repository. For each one it updates a VM to that kernel, builds the module, runs the tests, and publishes a release if the test passes. `ci/detect.py` finds the kernels; `ci/prepare.sh` and `ci/build.sh` run in the VM.
 
 To release a changed module for all current kernels, raise the number in `VERSION`.
 
@@ -63,15 +63,37 @@ FreeBSD 15.2-RELEASE, i5-7500 (4 cores), AQC107 WAN, 82599 LAN, MAP-E with `pf` 
 
 ## Tests
 
-**Run these only in a throwaway VM.** They replace the `pf` rules, destroy `gif0`, and remove jails named `lan` and `br`. They need root, `python3` and `iperf3`, the `test` directory at `/root/test`, and the module loaded.
+**Run these in a FreeBSD VM, not on a machine in use.** They replace the `pf` rules, destroy `gif0`, and remove jails named `lan` and `br`.
 
-- `ci.sh`: the pass/fail test used by the workflow
-- `all.sh`: TCP content, UDP order, fragments, malformed packets
-- `order.sh`: UDP order at a high rate
-- `stress.sh`: toggles the module and recreates `gif0` under load
-- `perf.sh`: throughput with the module off and on
+Run everything as root, in a copy of this repository inside the VM.
 
-On 15.2-RELEASE, `all.sh` and `stress.sh` passed on the GENERIC and GENERIC-DEBUG (INVARIANTS, WITNESS) kernels, and `order.sh` on GENERIC-DEBUG.
+1. Set `net.isr.maxthreads` and `net.isr.bindthreads` in `/boot/loader.conf` as shown in [Use](#use), and reboot.
+2. Install the tools. `uv` downloads pytest and scapy on the first run.
+
+   ```sh
+   pkg install python3 uv
+   ```
+
+3. Build the module as shown in [Build](#build), and load it:
+
+   ```sh
+   kldload ./gif_rss.ko
+   ```
+
+4. Run the tests. They take about 20 seconds.
+
+   ```sh
+   uv run pytest -v
+   ```
+
+   To run only some of them, give a part of the name, such as `uv run pytest -v -k udp`.
+
+To compare the throughput with the module off and on:
+
+```sh
+pkg install iperf3
+uv run python test/perf.py
+````
 
 ## License
 

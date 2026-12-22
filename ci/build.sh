@@ -11,9 +11,8 @@ uname -v
 work=$(mktemp -d)
 cp Makefile gif_rss.c "$work"
 make -C "$work" SYSDIR=/usr/src/sys
-ln -sfn "$PWD/test" /root/test
 kldload "$work/gif_rss.ko"
-sh test/ci.sh
+uv run --locked pytest -v
 mkdir -p "$2"
 cp "$work/gif_rss.ko" "$2/"
 uname -v > "$2/kernel-version.txt"

@@ -5,7 +5,7 @@ set -eu
 export ASSUME_ALWAYS_YES=yes
 mkdir -p /usr/local/etc/pkg/repos
 echo 'FreeBSD-base: { enabled: yes }' > /usr/local/etc/pkg/repos/FreeBSD-base.conf
-pkg install -q -r FreeBSD-ports python3
+pkg install -q -r FreeBSD-ports python3 uv
 pkg upgrade -q -r FreeBSD-base
 pkg install -q -r FreeBSD-base FreeBSD-src-sys
 for p in FreeBSD-kernel-generic FreeBSD-src-sys; do
