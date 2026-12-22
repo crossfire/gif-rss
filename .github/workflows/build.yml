@@ -73,12 +73,12 @@ jobs:
         with:
           release: ${{ matrix.release }}
           prepare: ci/update_kernel.sh ${{ matrix.kernel }}
-          run: ci/build_and_test.sh out
+          run: ci/build_and_test.sh out/${{ matrix.tag }}
           # Reboots the VM between "prepare" and "run", which starts the updated kernel.
           cache-after-prepare: true
           cache-after-prepare-key-suffix: ${{ hashFiles('ci/update_kernel.sh') }}
       - name: Check the copied files
-        working-directory: out
+        working-directory: out/${{ matrix.tag }}
         run: sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -88,9 +88,11 @@ jobs:
 
   # A separate job, so that the VM action never gets a token that can write.
   publish:
-    needs: build
+    needs: [find-kernels, build]
     # Also runs when only some of the builds failed.
-    if: ${{ !cancelled() && needs.build.result != 'skipped' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    if: >-
+      ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      && contains(needs.find-kernels.outputs.builds, '"publish": true') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -103,12 +105,12 @@ jobs:
         with:
           pattern: release-*
           path: builds
+          merge-multiple: true # each artifact contains a directory named after its tag
       - name: Create releases
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          shopt -s nullglob
-          for dir in builds/release-*; do
+          for dir in builds/*; do
             ci/create_release.sh "$dir"
           done
