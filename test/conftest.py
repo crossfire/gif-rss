@@ -20,3 +20,4 @@ def clean_state(network):
     lab.enable(True)
     yield
     lab.enable(True)
+    lab.show_drops()

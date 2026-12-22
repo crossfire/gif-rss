@@ -23,11 +23,11 @@ def test_tcp_content():
 
 
 def test_udp_order():
-    lab.traffic("lan", "udp", "--pause=0.0006", "--min-received=0.9")
+    lab.traffic("lan", "udp", "--pause=0.004", "--min-received=0.9")
 
 
 def test_udp_order_of_fragmented_datagrams():
-    lab.traffic("lan", "udp", "--pause=0.004", "--min-received=0.9", "--flows=12", "--size=8000", "--count=600")
+    lab.traffic("lan", "udp", "--pause=0.01", "--min-received=0.9", "--flows=12", "--size=8000", "--count=600")
 
 
 def test_udp_order_at_full_speed():

@@ -35,5 +35,14 @@ def start_traffic(jail, *args):
     return subprocess.Popen(traffic_command(jail, *args), text=True, stdout=subprocess.PIPE)
 
 
+def show_drops():
+    """Print where packets were lost. pytest shows this only when a test fails."""
+    run("sysctl", "net.gif_rss.dropped")
+    run("netstat", "-Q")
+    run("netstat", "-id")
+    run("pfctl", "-s", "info")
+    run("jexec", "lan", "netstat", "-s", "-p", "udp")
+
+
 def build_network():
     run(str(HERE / "network.sh"))
