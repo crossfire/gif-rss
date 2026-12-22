@@ -45,6 +45,8 @@ net.inet.ip.intr_queue_maxlen=4096
 
 The module cannot be unloaded, because the kernel reads the hook without synchronization. Set `net.gif_rss.enable=0` to stop it, or reboot to remove it.
 
+Changing `net.gif_rss.enable` under load can reset a TCP connection that is being set up at that moment. Established connections are not affected.
+
 ## Results
 
 FreeBSD 15.2-RELEASE, i5-7500 (4 cores), AQC107 WAN, 82599 LAN, MAP-E with `pf` NAT, 12 TCP downloads, 4 alternating runs each:
